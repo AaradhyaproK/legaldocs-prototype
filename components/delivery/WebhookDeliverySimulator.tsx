@@ -5,7 +5,7 @@ import { LegalDocument, WebhookLog } from '@/types';
 import { formatDate, maskAadhaar } from '@/lib/utils';
 import { 
   Webhook, Send, CheckCheck, FileText, Download, Mail, 
-  MessageSquare, Terminal, ExternalLink, ShieldCheck, Check, Sparkles, AlertCircle
+  MessageSquare, Terminal, ExternalLink, ShieldCheck, Check, Sparkles, AlertCircle, Scale
 } from 'lucide-react';
 
 interface Props {
@@ -92,7 +92,7 @@ export function WebhookDeliverySimulator({ document, onDownloadPdf }: Props) {
             <div className="bg-[#008069] px-4 py-3 text-white flex items-center justify-between shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">
-                  ⚖️
+                  <Scale className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-xs leading-tight flex items-center gap-1">

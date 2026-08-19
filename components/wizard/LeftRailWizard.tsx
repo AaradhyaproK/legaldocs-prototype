@@ -110,11 +110,32 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
     }
   };
 
+  // Helper icon for card badges
+  const getBadgeIcon = (iconName?: string) => {
+    switch (iconName) {
+      case 'Sparkles': return <Sparkles className="w-3 h-3 text-emerald-700 shrink-0" />;
+      case 'Building': return <Building className="w-3 h-3 text-emerald-700 shrink-0" />;
+      case 'Building2': return <Building2 className="w-3 h-3 text-teal-700 shrink-0" />;
+      case 'Landmark': return <Landmark className="w-3 h-3 text-amber-700 shrink-0" />;
+      case 'ShieldCheck': return <ShieldCheck className="w-3 h-3 text-blue-700 shrink-0" />;
+      case 'Users': return <Users className="w-3 h-3 text-cyan-700 shrink-0" />;
+      case 'Handshake': return <Handshake className="w-3 h-3 text-sky-700 shrink-0" />;
+      case 'Briefcase': return <Briefcase className="w-3 h-3 text-violet-700 shrink-0" />;
+      case 'FileCode': return <FileCode className="w-3 h-3 text-teal-700 shrink-0" />;
+      case 'DollarSign': return <DollarSign className="w-3 h-3 text-amber-700 shrink-0" />;
+      case 'ScrollText': return <ScrollText className="w-3 h-3 text-purple-700 shrink-0" />;
+      case 'Scale': return <Scale className="w-3 h-3 text-purple-700 shrink-0" />;
+      case 'Shield': return <Shield className="w-3 h-3 text-slate-700 shrink-0" />;
+      case 'Edit3': return <Edit3 className="w-3 h-3 text-amber-700 shrink-0" />;
+      default: return <Tag className="w-3 h-3 text-slate-600 shrink-0" />;
+    }
+  };
+
   return (
     <div className={`text-slate-900 overflow-hidden flex flex-col h-full font-sans ${isFullWidthDrafting ? 'bg-white' : 'bg-white border border-slate-200 rounded-xl shadow-xs'}`}>
       {/* Stepper Top Header */}
-      <div className={`px-4 sm:px-10 py-3 border-b border-slate-200 shrink-0 ${isFullWidthDrafting ? 'bg-white' : 'bg-slate-50/90'}`}>
-        <div className="flex items-center justify-between gap-2 overflow-x-auto max-w-[1400px] mx-auto">
+      <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 max-w-full">
           {steps.map((s) => {
             const Icon = s.icon;
             const isActive = activeStep === s.id;
@@ -161,9 +182,10 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                 </p>
               </div>
 
-              <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-center">
-                100% IT Act 2000 & Evidence Act Compliant
-              </span>
+              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-center shadow-2xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>100% IT Act 2000 & Evidence Act Compliant</span>
+              </div>
             </div>
 
             {/* Category Filter Tabs & Search Bar */}
@@ -178,8 +200,8 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                         selectedCategory === cat.id
-                          ? 'bg-emerald-800 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                       }`}
                     >
                       {cat.label}
@@ -187,15 +209,15 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                   ))}
                 </div>
 
-                {/* Search Input */}
-                <div className="relative min-w-[240px] max-w-xs">
+                {/* Search input */}
+                <div className="relative min-w-[240px]">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search 16+ legal deeds..."
-                    className="w-full bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-300 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all"
+                    className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                   />
                   {searchQuery && (
                     <button
@@ -247,8 +269,9 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                             {getCategoryIcon(meta.category)}
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${meta.badgeColor}`}>
-                              {meta.badge}
+                            <span className={`text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 ${meta.badgeColor}`}>
+                              {getBadgeIcon(meta.badgeIcon)}
+                              <span>{meta.badge}</span>
                             </span>
                             {isSelected && (
                               <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
@@ -269,8 +292,9 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                           <span>{meta.dutyEstimate}</span>
                           <span className="font-bold text-emerald-800">{meta.signersCountTag} →</span>
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono truncate">
-                          ⚖️ {meta.legalAct}
+                        <div className="text-[10px] text-slate-400 font-mono truncate flex items-center gap-1">
+                          <Scale className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span>{meta.legalAct}</span>
                         </div>
                       </div>
                     </div>
@@ -1026,155 +1050,194 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
         {/* STEP 4: e-Stamp & N-Party eSign Operations Hub */}
         {activeStep === 4 && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900">Execution Hub: e-Stamp & eSign</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Execute State e-Stamping on Page 1 and multi-party UIDAI signatures for all {document.parties.length} parties.
-                </p>
+            {/* Polished Header with clean Lucide icons */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+              <div className="flex items-start gap-2.5">
+                <div className="p-2 bg-emerald-100/80 text-emerald-800 rounded-xl mt-0.5 shrink-0 border border-emerald-200">
+                  <Stamp className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-extrabold text-slate-900">Execution Hub: e-Stamp & eSign</h3>
+                    <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">
+                      Step 4 of 4
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Execute State e-Stamping on Page 1 and multi-party UIDAI signatures for all {document.parties.length} parties.
+                  </p>
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setActiveStep(3)}
-                className="text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors cursor-pointer self-start sm:self-center shrink-0 shadow-2xs"
               >
-                ← Edit Details
+                <ArrowLeft className="w-3.5 h-3.5 text-slate-600" />
+                <span>Edit Details</span>
               </button>
             </div>
 
-            {/* Step 1 of 2: Compulsory e-Stamp Purchase Tile */}
-            <div className={`p-5 rounded-2xl border-2 space-y-3.5 transition-all ${
+            {/* Step 1 of 2: Compulsory State e-Stamp Tile */}
+            <div className={`p-4 sm:p-5 rounded-2xl border transition-all ${
               document.estamp 
-                ? 'bg-emerald-50/70 border-emerald-500 shadow-xs' 
-                : 'bg-amber-50/80 border-amber-500/80 shadow-md ring-2 ring-amber-500/20'
+                ? 'bg-emerald-50/60 border-emerald-300 shadow-2xs' 
+                : 'bg-slate-50 border-slate-300 hover:border-slate-400 shadow-xs'
             }`}>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                 <div className="flex items-center gap-3">
-                  <div className={`p-2.5 rounded-xl ${
-                    document.estamp ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'
+                  <div className={`p-2.5 rounded-xl border ${
+                    document.estamp 
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-200' 
+                      : 'bg-white text-slate-800 border-slate-200'
                   }`}>
                     <Stamp className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full font-mono bg-white border border-slate-200 text-slate-700">
-                        Step 1 of 2 (Compulsory)
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md font-mono bg-white border border-slate-200 text-slate-700">
+                        Step 1
                       </span>
-                      <h4 className="font-bold text-xs text-slate-900">State e-Stamp Certificate</h4>
+                      <h4 className="font-extrabold text-sm text-slate-900">State e-Stamp Certificate</h4>
                     </div>
-                    <span className="text-[11px] text-slate-600 block mt-0.5">
+                    <span className="text-xs text-slate-500 block mt-0.5">
                       {document.estamp 
-                        ? `Issued & Affixed: ${document.estamp.certNumber} (${document.state})` 
-                        : `Mandatory State Stamp Duty of ${formatINR(document.stampDutyAmount)} for ${document.state}`
+                        ? `Affixed on Page 1 • Certificate: ${document.estamp.certNumber}`
+                        : `Jurisdiction: ${document.state} • Duty Amount: ${formatINR(document.stampDutyAmount)}`
                       }
                     </span>
                   </div>
                 </div>
 
-                <span
-                  className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase ${
-                    document.estamp
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                      : 'bg-amber-200 text-amber-900 border border-amber-400 animate-pulse'
-                  }`}
-                >
-                  {document.estamp ? 'Affixed & Validated ✅' : 'Payment Required ⚠️'}
-                </span>
+                {document.estamp ? (
+                  <span className="text-[10px] px-2.5 py-1 rounded-full font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5 self-start sm:self-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Affixed & Validated
+                  </span>
+                ) : (
+                  <span className="text-[10px] px-2.5 py-1 rounded-full font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5 self-start sm:self-center">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-700" /> Payment Pending
+                  </span>
+                )}
               </div>
 
               {!document.estamp ? (
-                <div className="space-y-3">
-                  <div className="p-3 bg-amber-100/70 rounded-xl border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
-                    <div className="text-[11px] leading-relaxed">
-                      <strong>Statutory Requirement:</strong> Under Section 3 of the Indian Stamp Act & IT Act 2000, official Non-Judicial State e-Stamp Duty must be remitted before digital Aadhaar signatures can be affixed.
+                <div className="pt-3 space-y-3">
+                  {/* Clean micro-specs */}
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div className="p-2.5 bg-white rounded-xl border border-slate-200">
+                      <span className="text-[10px] text-slate-400 block uppercase font-mono">Duty Rate</span>
+                      <span className="font-bold text-slate-900 font-mono text-sm">{formatINR(document.stampDutyAmount)}</span>
+                    </div>
+                    <div className="p-2.5 bg-white rounded-xl border border-slate-200">
+                      <span className="text-[10px] text-slate-400 block uppercase font-mono">State</span>
+                      <span className="font-bold text-slate-900 truncate block text-xs">{document.state}</span>
+                    </div>
+                    <div className="p-2.5 bg-white rounded-xl border border-slate-200">
+                      <span className="text-[10px] text-slate-400 block uppercase font-mono">Treasury CRA</span>
+                      <span className="font-bold text-slate-900 block text-xs">SHCIL Pass-through</span>
                     </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setIsStampingModalOpen(true)}
-                    className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ring-2 ring-amber-400/40"
+                    className="w-full py-3 px-4 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Stamp className="w-4 h-4" />
-                    <span>Procure State e-Stamp Now ({formatINR(document.stampDutyAmount)})</span>
+                    <Stamp className="w-4 h-4 text-emerald-200" />
+                    <span>Procure State e-Stamp ({formatINR(document.stampDutyAmount)})</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
-                <div className="text-xs font-mono text-emerald-900 bg-white p-3.5 rounded-xl border border-emerald-200 space-y-1.5 shadow-2xs">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Certificate No:</span>
-                    <span className="font-bold text-slate-900">{document.estamp.certNumber}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Govt Reference (GRN):</span>
-                    <span className="font-bold text-emerald-800">{document.estamp.grnNumber}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Duty Face Value:</span>
-                    <span className="font-bold text-slate-900">{formatINR(document.estamp.stampDuty)} ({document.state})</span>
+                <div className="pt-3">
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+                    <div className="p-2 bg-white rounded-xl border border-emerald-200">
+                      <span className="text-[9px] text-slate-400 block uppercase">Cert Number</span>
+                      <span className="font-bold text-slate-900 truncate block text-xs">{document.estamp.certNumber}</span>
+                    </div>
+                    <div className="p-2 bg-white rounded-xl border border-emerald-200">
+                      <span className="text-[9px] text-slate-400 block uppercase">GRN Ref</span>
+                      <span className="font-bold text-emerald-800 truncate block text-xs">{document.estamp.grnNumber}</span>
+                    </div>
+                    <div className="p-2 bg-white rounded-xl border border-emerald-200">
+                      <span className="text-[9px] text-slate-400 block uppercase">Face Value</span>
+                      <span className="font-bold text-slate-900 block text-xs">{formatINR(document.estamp.stampDuty)}</span>
+                    </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Step 2 of 2: Multi-Party Aadhaar eSign Matrix (Locked if not stamped) */}
-            <div className={`p-5 rounded-2xl border-2 space-y-3.5 transition-all ${
+            {/* Step 2 of 2: Multi-Party Aadhaar eSign Matrix */}
+            <div className={`p-4 sm:p-5 rounded-2xl border transition-all ${
               !document.estamp 
-                ? 'bg-slate-50/60 border-slate-200 opacity-90' 
-                : 'bg-emerald-50/40 border-emerald-200'
+                ? 'bg-slate-50 border-slate-200' 
+                : 'bg-emerald-50/40 border-emerald-300 shadow-2xs'
             }`}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full font-mono bg-white border border-slate-200 text-slate-700">
-                      Step 2 of 2
-                    </span>
-                    <h4 className="text-xs font-bold text-slate-800">
-                      Aadhaar eSign Matrix ({document.parties.filter(p => p.isSigned).length}/{document.parties.length} Signed)
-                    </h4>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                <div className="flex items-center gap-3">
+                  <div className={`p-2.5 rounded-xl border ${
+                    !document.estamp 
+                      ? 'bg-white text-slate-400 border-slate-200' 
+                      : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                  }`}>
+                    <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] text-slate-500 block mt-0.5">
-                    {!document.estamp 
-                      ? '🔒 Locked — Must procure State e-Stamp first to unlock digital signatures'
-                      : '🔓 Ready — UIDAI X.509 Cryptographic Digital Signatures'
-                    }
-                  </span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md font-mono bg-white border border-slate-200 text-slate-700">
+                        Step 2
+                      </span>
+                      <h4 className="font-extrabold text-sm text-slate-900">
+                        Aadhaar eSign Matrix ({document.parties.filter(p => p.isSigned).length}/{document.parties.length} Signed)
+                      </h4>
+                    </div>
+                    <span className="text-xs text-slate-500 block mt-0.5">
+                      {!document.estamp 
+                        ? 'Unlocked automatically upon Step 1 stamp procurement'
+                        : 'UIDAI X.509 Cryptographic Digital Signatures'
+                      }
+                    </span>
+                  </div>
                 </div>
 
                 {!document.estamp ? (
-                  <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Locked (Buy Stamp First)
+                  <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-full flex items-center gap-1.5 self-start sm:self-center shadow-2xs">
+                    <Lock className="w-3 h-3 text-slate-400" /> Locked
+                  </span>
+                ) : document.parties.every(p => p.isSigned) ? (
+                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full flex items-center gap-1.5 self-start sm:self-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> All Parties Signed
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={fastSignBoth}
-                    className="text-xs text-emerald-800 hover:text-emerald-900 font-bold flex items-center gap-1 cursor-pointer bg-emerald-100/80 px-3 py-1 rounded-xl border border-emerald-300"
+                    className="text-xs text-emerald-800 hover:text-emerald-900 font-bold flex items-center gap-1.5 cursor-pointer bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-300 transition-colors self-start sm:self-center shadow-2xs"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Fast-Sign All ({document.parties.length})
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Fast-Sign All ({document.parties.length})</span>
                   </button>
                 )}
               </div>
 
               {/* All Parties List */}
-              <div className="space-y-2.5">
+              <div className="pt-3 space-y-2.5">
                 {document.parties.map((party, idx) => (
                   <div
                     key={party.id || idx}
-                    className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 shadow-xs transition-all ${
-                      !document.estamp 
-                        ? 'bg-white border-slate-200' 
-                        : party.isSigned 
-                        ? 'bg-emerald-50/80 border-emerald-300' 
-                        : 'bg-white border-slate-300'
+                    className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 shadow-2xs transition-all ${
+                      party.isSigned 
+                        ? 'bg-white border-emerald-300' 
+                        : !document.estamp
+                        ? 'bg-white/80 border-slate-200'
+                        : 'bg-white border-slate-300 hover:border-slate-400'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-mono font-bold bg-slate-200 px-1.5 py-0.2 rounded text-slate-700">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono font-bold bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-slate-700">
                           #{idx + 1}
                         </span>
                         <span className="text-xs font-bold text-slate-900 truncate max-w-[170px]">{party.name}</span>
@@ -1185,7 +1248,7 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                     </div>
 
                     {party.isSigned ? (
-                      <span className="flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 shrink-0">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Signed
                       </span>
                     ) : !document.estamp ? (
@@ -1193,18 +1256,19 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                         type="button"
                         onClick={() => setIsStampingModalOpen(true)}
                         title="Procure State e-Stamp to unlock this eSign"
-                        className="px-3.5 py-1.5 bg-slate-200 hover:bg-amber-100 text-slate-700 hover:text-amber-900 border border-slate-300 hover:border-amber-400 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1"
+                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-200 rounded-xl text-xs font-medium transition-all cursor-pointer shrink-0 flex items-center gap-1.5 shadow-2xs"
                       >
-                        <Lock className="w-3 h-3 text-amber-700" />
-                        <span>eSign #{idx + 1} (Buy Stamp)</span>
+                        <Lock className="w-3 h-3 text-slate-400" />
+                        <span>Locked</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setSigningParty(party)}
-                        className="px-3.5 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0"
+                        className="px-4 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer shrink-0 flex items-center gap-1.5"
                       >
-                        eSign #{idx + 1}
+                        <PenTool className="w-3 h-3 text-emerald-200" />
+                        <span>eSign</span>
                       </button>
                     )}
                   </div>
@@ -1233,8 +1297,8 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                 }}
                 className="px-3.5 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
-                <span>Show Execution Popup</span>
+                <FileCheck className="w-3.5 h-3.5 text-emerald-300" />
+                <span>View Verification Certificate</span>
               </button>
             </div>
 
@@ -1288,23 +1352,6 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               <span>Generate Document & Proceed to eSign</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-          ) : document.estamp && document.parties.every((p) => p.isSigned) ? (
-            <button
-              type="button"
-              onClick={() => {
-                confetti({
-                  particleCount: 120,
-                  spread: 80,
-                  origin: { y: 0.6 },
-                });
-                setIsCelebrationModalOpen(true);
-              }}
-              className="flex items-center gap-2 px-8 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-xl text-xs font-black shadow-lg hover:shadow-xl transition-all cursor-pointer ring-2 ring-emerald-400/50 scale-100 hover:scale-105"
-            >
-              <Sparkles className="w-4 h-4 text-emerald-950" />
-              <span>🎉 Success! View Execution Popup</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           ) : (
             <button
               type="button"
@@ -1317,16 +1364,15 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                   await fastSignBoth();
                 }
                 confetti({
-                  particleCount: 120,
-                  spread: 80,
+                  particleCount: 100,
+                  spread: 70,
                   origin: { y: 0.6 },
                 });
                 setIsCelebrationModalOpen(true);
               }}
-              className="flex items-center gap-2 px-8 py-2.5 bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-extrabold shadow-md hover:shadow-lg transition-all cursor-pointer ring-2 ring-emerald-500/20"
+              className="flex items-center gap-2 px-8 py-2.5 bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer ring-2 ring-emerald-500/20"
             >
-              <Sparkles className="w-4 h-4 text-emerald-300" />
-              <span>Submit & Finalize</span>
+              <span>Submit</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
