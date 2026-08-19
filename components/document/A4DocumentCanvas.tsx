@@ -68,7 +68,7 @@ export function A4DocumentCanvas() {
             </div>
           </div>
 
-          <EStampCertificateView estamp={document.estamp} />
+          <EStampCertificateView estamp={document.estamp} document={document} />
         </div>
       ) : (
         /* Unstamped Placeholder Page 1 */
@@ -124,13 +124,18 @@ export function A4DocumentCanvas() {
       <div>
         {/* Header */}
         <div className="text-center border-b-2 border-slate-950 pb-4 mb-5">
-          <div className="flex items-center justify-center gap-1.5 text-slate-500 font-sans text-xs tracking-widest uppercase mb-1">
-            <FileText className="w-3.5 h-3.5 text-emerald-800" /> Instrument ID: {document.id}
+          <div className="flex items-center justify-center gap-1.5 text-slate-500 font-sans text-[11px] tracking-widest uppercase mb-1 font-bold">
+            <FileText className="w-3.5 h-3.5 text-emerald-800" /> SHEET 2 (ANNEXURE): OPERATIVE COVENANTS & EXECUTION
           </div>
           <h1 className="text-lg sm:text-xl font-bold tracking-wider text-slate-950 uppercase">
             {content.title}
           </h1>
-          <p className="text-xs font-sans text-slate-600 italic mt-0.5">{content.subTitle}</p>
+          <p className="text-xs font-sans text-slate-600 italic mt-0.5">
+            {document.estamp 
+              ? `Attached to and forming part of State e-Stamp Certificate No. ${document.estamp.certNumber}` 
+              : content.subTitle
+            }
+          </p>
         </div>
 
         {/* Raw PDF Attachment Visual Rendering */}

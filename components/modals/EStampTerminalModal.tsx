@@ -28,14 +28,21 @@ export function EStampTerminalModal() {
 
   if (!isStampingModalOpen) return null;
 
-  // Bill computations
+  // Bill computations dynamically driven by party count
+  const partiesCount = document.parties?.length || 2;
+  const esignPerSignerFee = 20; // UIDAI + C-DAC ESP fee per party
+  const baseSignersCovered = 2;
+  const extraSignersCount = Math.max(0, partiesCount - baseSignersCovered);
+  const extraEsignFee = extraSignersCount * esignPerSignerFee;
+  const totalEsignInfraFee = partiesCount * esignPerSignerFee;
+
   const stampDutyAmount = selectedDuty;
-  const platformFee = retailPrice || 399; // Platform legal drafting & service profit
+  const basePlatformFee = retailPrice || 399; // Platform legal drafting & service
+  const platformFeeWithExtraSigners = basePlatformFee + extraEsignFee;
   const estampCRAInfraFee = 35; // StockHolding CRA Gateway
-  const dualEsignInfraFee = 40; // 2x UIDAI eSign
   const deliveryInfraFee = 5; // WhatsApp + SMS OTP
-  const gstAmount = Math.round(platformFee * 0.18); // 18% GST on platform services
-  const totalPayable = stampDutyAmount + platformFee + gstAmount;
+  const gstAmount = Math.round(platformFeeWithExtraSigners * 0.18); // 18% GST on platform services
+  const totalPayable = stampDutyAmount + platformFeeWithExtraSigners + gstAmount;
 
   const invoiceNumber = `INV-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
 
@@ -49,7 +56,7 @@ export function EStampTerminalModal() {
     };
 
     appendLog(`[PAYMENT_VERIFIED] ₹${totalPayable} received via UPI Gateway (Txn: UPI-${Date.now()})...`);
-    appendLog(`[TAX_INVOICE] Generated Invoice ${invoiceNumber} (SAC: 998311 - Legal Automation).`);
+    appendLog(`[TAX_INVOICE] Generated Invoice ${invoiceNumber} (SAC: 998311 - Legal Automation with ${partiesCount} Signatories).`);
 
     setTimeout(() => {
       setProgress(40);
@@ -103,7 +110,7 @@ export function EStampTerminalModal() {
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Statutory Non-Judicial Stamping + Platform Service & Execution Charges
+                Statutory Non-Judicial Stamping + Platform Service & Execution for {partiesCount} Signatories
               </p>
             </div>
           </div>
@@ -185,23 +192,31 @@ export function EStampTerminalModal() {
                 {/* Line Items Table */}
                 <div className="space-y-1.5 font-mono text-[11px]">
                   <div className="flex justify-between py-1 border-b border-dashed border-slate-200">
-                    <span className="text-slate-600 font-sans">1. Govt Stamp Duty (100% Pass-Through):</span>
+                    <span className="text-slate-600 font-sans">1. Govt Stamp Duty (100% Pass-Through, {selectedState}):</span>
                     <span className="text-slate-900 font-bold">{formatINR(stampDutyAmount)}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-dashed border-slate-200">
-                    <span className="text-slate-600 font-sans">2. CRA Rail & Treasury Issuance Fee:</span>
+                    <span className="text-slate-600 font-sans">2. CRA Rail & Treasury Issuance Fee (SHCIL):</span>
                     <span className="text-slate-900">{formatINR(estampCRAInfraFee)}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-dashed border-slate-200">
-                    <span className="text-slate-600 font-sans">3. Dual UIDAI Aadhaar eSign & DSC Fee:</span>
-                    <span className="text-slate-900">{formatINR(dualEsignInfraFee)}</span>
+                    <span className="text-slate-600 font-sans">
+                      3. Aadhaar eSign & DSC ({partiesCount} Signator{partiesCount === 1 ? 'y' : 'ies'} @ ₹20):
+                    </span>
+                    <span className="text-slate-900">{formatINR(totalEsignInfraFee)}</span>
                   </div>
+                  {extraSignersCount > 0 && (
+                    <div className="flex justify-between py-1 border-b border-dashed border-slate-200 text-emerald-800 bg-emerald-50/50 px-1 rounded">
+                      <span className="font-sans text-[10px]">↳ Additional Signatories Fee ({extraSignersCount} extra @ ₹20):</span>
+                      <span className="font-bold">+{formatINR(extraEsignFee)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between py-1 border-b border-dashed border-slate-200">
                     <span className="text-slate-600 font-sans">4. Legal Drafting & Automation Service:</span>
-                    <span className="text-emerald-800 font-bold">{formatINR(platformFee)}</span>
+                    <span className="text-emerald-800 font-bold">{formatINR(basePlatformFee)}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-dashed border-slate-200 text-slate-500">
-                    <span className="font-sans">5. GST @ 18% (on Service Fee):</span>
+                    <span className="font-sans">5. GST @ 18% (on Platform Services):</span>
                     <span>{formatINR(gstAmount)}</span>
                   </div>
                 </div>
@@ -214,7 +229,7 @@ export function EStampTerminalModal() {
 
                 <div className="text-[10px] text-slate-400 flex items-center gap-1 font-sans">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  Includes official SHCIL Treasury Challan receipt.
+                  Includes official SHCIL Treasury Challan receipt & UIDAI eSign certificate.
                 </div>
               </div>
 

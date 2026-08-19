@@ -431,7 +431,30 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
     setActiveA4Page(2);
   }, [triggerDeliveryWebhook]);
 
+  const handleSetSigningParty = useCallback((party: Party | null) => {
+    if (party && !document.estamp) {
+      showToast({
+        title: 'State e-Stamp Required First 📜',
+        description: `Under Indian Stamp Act, State e-Stamp (₹${document.stampDutyAmount || 500}) must be procured before digital signatures.`,
+        type: 'error',
+      });
+      setIsStampingModalOpen(true);
+      return;
+    }
+    setSigningParty(party);
+  }, [document.estamp, document.stampDutyAmount, showToast]);
+
   const fastSignBoth = useCallback(async () => {
+    if (!document.estamp) {
+      showToast({
+        title: 'State e-Stamp Required First 📜',
+        description: `Please procure the State e-Stamp Certificate (₹${document.stampDutyAmount || 500}) before affixing digital signatures.`,
+        type: 'error',
+      });
+      setIsStampingModalOpen(true);
+      return;
+    }
+
     const now = new Date().toISOString();
     showToast({
       title: 'Fast-Signing All Parties...',
@@ -538,7 +561,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
         isStampingModalOpen,
         setIsStampingModalOpen,
         signingParty,
-        setSigningParty,
+        setSigningParty: handleSetSigningParty,
         isDeliveryDrawerOpen,
         setIsDeliveryDrawerOpen,
         isGeneratingPdf,

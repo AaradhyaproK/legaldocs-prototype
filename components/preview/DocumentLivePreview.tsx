@@ -30,7 +30,7 @@ export function DocumentLivePreview({ document, onOpenStamping, className = '' }
             </span>
             <span>{document.estamp.certNumber}</span>
           </div>
-          <EStampCertificateView estamp={document.estamp} />
+          <EStampCertificateView estamp={document.estamp} document={document} />
         </div>
       ) : (
         /* Prompt to attach e-Stamp */

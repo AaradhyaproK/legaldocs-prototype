@@ -75,7 +75,12 @@ export function LandingFooter() {
             <ul className="space-y-1.5 text-slate-400">
               <li><button type="button" onClick={() => startDrafting('RENTAL_AGREEMENT')} className="hover:text-emerald-300">Residential Rental Agreement</button></li>
               <li><button type="button" onClick={() => startDrafting('COMMERCIAL_LEASE')} className="hover:text-emerald-300">Commercial Office Lease</button></li>
+              <li><button type="button" onClick={() => startDrafting('LEAVE_AND_LICENSE')} className="hover:text-emerald-300">Leave & License Agreement</button></li>
+              <li><button type="button" onClick={() => startDrafting('SALE_AGREEMENT')} className="hover:text-emerald-300">Property Sale Agreement</button></li>
               <li><button type="button" onClick={() => startDrafting('NDA')} className="hover:text-emerald-300">Founder & Bilateral NDA</button></li>
+              <li><button type="button" onClick={() => startDrafting('EMPLOYMENT_CONTRACT')} className="hover:text-emerald-300">Employment Contract</button></li>
+              <li><button type="button" onClick={() => startDrafting('LOAN_AGREEMENT')} className="hover:text-emerald-300">Loan & Promissory Note</button></li>
+              <li><button type="button" onClick={() => startDrafting('POWER_OF_ATTORNEY')} className="hover:text-emerald-300">General Power of Attorney</button></li>
               <li><button type="button" onClick={() => startDrafting('CUSTOM_DOCUMENT')} className="hover:text-emerald-300">Custom / Blank Legal Drafter</button></li>
             </ul>
           </div>

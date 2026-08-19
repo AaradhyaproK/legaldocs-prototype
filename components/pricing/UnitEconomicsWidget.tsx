@@ -16,9 +16,10 @@ export function UnitEconomicsWidget({ document }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [retailPrice, setRetailPrice] = useState(399);
 
+  const signersCount = document.parties?.length || 2;
   const stampDutyPassThrough = document.stampDutyAmount || 100;
   const estampApiRailFee = 35; // StockHolding / Leegality API transaction fee
-  const aadhaarEsignFee = 40; // 2 signers x ₹20 per UIDAI DSC transaction
+  const aadhaarEsignFee = 20 * signersCount; // UIDAI DSC transaction fee
   const whatsappSmsApiFee = 3; // Meta Cloud API + Gupshup SMS OTP
   const cloudStorageAuditFee = 2; // S3 storage + SHA-256 anchoring
 
@@ -50,7 +51,7 @@ export function UnitEconomicsWidget({ document }: Props) {
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                COGS: {formatINR(totalPlatformCogs)} | Net Profit: {formatINR(grossProfit)}/tx
+                COGS: {formatINR(totalPlatformCogs)} | Net Profit: {formatINR(grossProfit)}/tx ({signersCount} Signers)
               </p>
             </div>
           </div>
@@ -99,7 +100,7 @@ export function UnitEconomicsWidget({ document }: Props) {
                   <span className="font-mono font-medium">₹{estampApiRailFee}</span>
                 </div>
                 <div className="flex justify-between p-1.5 bg-slate-950/60 rounded-lg">
-                  <span className="text-slate-400">2x Aadhaar eSign (UIDAI + ESP @ ₹20):</span>
+                  <span className="text-slate-400">{signersCount}x Aadhaar eSign (UIDAI + ESP @ ₹20):</span>
                   <span className="font-mono font-medium">₹{aadhaarEsignFee}</span>
                 </div>
                 <div className="flex justify-between p-1.5 bg-slate-950/60 rounded-lg">

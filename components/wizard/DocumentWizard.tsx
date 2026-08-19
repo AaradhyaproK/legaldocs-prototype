@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import { LegalDocument, DocumentType } from '@/types';
-import { INDIAN_STATES, DOCUMENT_PRESETS, createInitialDocument } from '@/lib/sampleData';
+import { INDIAN_STATES, DOCUMENT_PRESETS, ALL_DOCUMENT_METAS, createInitialDocument } from '@/lib/sampleData';
 import { formatINR, formatAadhaarInput } from '@/lib/utils';
 import { 
   FileText, Users, Landmark, Eye, CheckCircle2, 
-  ArrowRight, ArrowLeft, Plus, Trash2, Sparkles, Building, ShieldCheck
+  ArrowRight, ArrowLeft, Plus, Trash2, Sparkles, Building, ShieldCheck, Scale, Briefcase
 } from 'lucide-react';
 import { useToast } from '../ui/Toast';
 
@@ -75,41 +75,22 @@ export function DocumentWizard({ document, onUpdateDocument, onProceedToStamping
           </div>
 
           {/* Quick preset buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
             <span className="text-xs text-slate-400 hidden lg:inline">Quick Preload:</span>
-            <button
-              type="button"
-              onClick={() => loadPreset('RENTAL_AGREEMENT')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                document.type === 'RENTAL_AGREEMENT'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              Rental Agreement
-            </button>
-            <button
-              type="button"
-              onClick={() => loadPreset('NDA')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                document.type === 'NDA'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              Mutual NDA
-            </button>
-            <button
-              type="button"
-              onClick={() => loadPreset('AFFIDAVIT')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                document.type === 'AFFIDAVIT'
-                  ? 'bg-purple-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              Affidavit
-            </button>
+            {['RENTAL_AGREEMENT', 'NDA', 'COMMERCIAL_LEASE', 'EMPLOYMENT_CONTRACT', 'LOAN_AGREEMENT', 'POWER_OF_ATTORNEY'].map((presetKey) => (
+              <button
+                key={presetKey}
+                type="button"
+                onClick={() => loadPreset(presetKey as DocumentType)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  document.type === presetKey
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {presetKey.replace(/_/g, ' ')}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -164,91 +145,45 @@ export function DocumentWizard({ document, onUpdateDocument, onProceedToStamping
             <div>
               <h3 className="text-base font-bold text-slate-100">Choose Legal Document Architecture</h3>
               <p className="text-xs text-slate-400 mt-1">
-                Select the legal template to dynamically compile clauses, jurisdiction terms, and stamp duty rates.
+                Select from 16+ statutory legal frameworks across Indian contract and property laws.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Option 1: Rental */}
-              <div
-                onClick={() => loadPreset('RENTAL_AGREEMENT')}
-                className={`p-5 rounded-2xl border transition-all cursor-pointer ${
-                  document.type === 'RENTAL_AGREEMENT'
-                    ? 'bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
-                    : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="p-3 bg-emerald-500/20 text-emerald-400 rounded-xl">
-                    <Building className="w-6 h-6" />
-                  </div>
-                  {document.type === 'RENTAL_AGREEMENT' && (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                  )}
-                </div>
-                <h4 className="font-bold text-slate-100 text-base">Residential Rental Agreement</h4>
-                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                  11-month lease agreement between Landlord and Tenant with rent, deposit, lock-in, and notice clauses.
-                </p>
-                <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-emerald-400 font-semibold flex items-center justify-between">
-                  <span>Standard Stamp Duty:</span>
-                  <span>₹100 - ₹500</span>
-                </div>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-1">
+              {ALL_DOCUMENT_METAS.map((meta) => {
+                const isSelected = document.type === meta.type;
+                return (
+                  <div
+                    key={meta.type}
+                    onClick={() => loadPreset(meta.type)}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                      isSelected
+                        ? 'bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
+                        : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          {meta.categoryLabel}
+                        </span>
+                        {isSelected && (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        )}
+                      </div>
+                      <h4 className="font-bold text-slate-100 text-sm">{meta.title}</h4>
+                      <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                        {meta.description}
+                      </p>
+                    </div>
 
-              {/* Option 2: NDA */}
-              <div
-                onClick={() => loadPreset('NDA')}
-                className={`p-5 rounded-2xl border transition-all cursor-pointer ${
-                  document.type === 'NDA'
-                    ? 'bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/20'
-                    : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="p-3 bg-blue-500/20 text-blue-400 rounded-xl">
-                    <ShieldCheck className="w-6 h-6" />
+                    <div className="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-emerald-400 font-semibold flex items-center justify-between">
+                      <span>{meta.dutyEstimate}</span>
+                      <span className="text-slate-400 text-[10px]">{meta.signersCountTag}</span>
+                    </div>
                   </div>
-                  {document.type === 'NDA' && (
-                    <CheckCircle2 className="w-5 h-5 text-blue-400" />
-                  )}
-                </div>
-                <h4 className="font-bold text-slate-100 text-base">Mutual Non-Disclosure (NDA)</h4>
-                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                  Bilateral IP protection, confidentiality obligations, non-solicitation, and Indian jurisdiction clauses.
-                </p>
-                <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-blue-400 font-semibold flex items-center justify-between">
-                  <span>Standard Stamp Duty:</span>
-                  <span>₹100</span>
-                </div>
-              </div>
-
-              {/* Option 3: Affidavit */}
-              <div
-                onClick={() => loadPreset('AFFIDAVIT')}
-                className={`p-5 rounded-2xl border transition-all cursor-pointer ${
-                  document.type === 'AFFIDAVIT'
-                    ? 'bg-purple-950/40 border-purple-500 ring-2 ring-purple-500/20'
-                    : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="p-3 bg-purple-500/20 text-purple-400 rounded-xl">
-                    <Landmark className="w-6 h-6" />
-                  </div>
-                  {document.type === 'AFFIDAVIT' && (
-                    <CheckCircle2 className="w-5 h-5 text-purple-400" />
-                  )}
-                </div>
-                <h4 className="font-bold text-slate-100 text-base">General Sworn Affidavit</h4>
-                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                  Solemn verification & truth declaration under Indian Oaths Act for name change, address, or official proofs.
-                </p>
-                <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-purple-400 font-semibold flex items-center justify-between">
-                  <span>Standard Stamp Duty:</span>
-                  <span>₹100 - ₹500</span>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
         )}

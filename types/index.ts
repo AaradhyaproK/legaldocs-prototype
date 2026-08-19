@@ -1,4 +1,26 @@
-export type DocumentType = 'RENTAL_AGREEMENT' | 'COMMERCIAL_LEASE' | 'NDA' | 'AFFIDAVIT' | 'CUSTOM_DOCUMENT';
+export type DocumentType = 
+  // Real Estate & Property
+  | 'RENTAL_AGREEMENT' 
+  | 'COMMERCIAL_LEASE' 
+  | 'LEAVE_AND_LICENSE'
+  | 'SALE_AGREEMENT'
+  // Startups & Corporate
+  | 'NDA' 
+  | 'FOUNDERS_AGREEMENT'
+  | 'PARTNERSHIP_DEED'
+  | 'MOU'
+  | 'VENDOR_AGREEMENT'
+  // HR & Employment
+  | 'EMPLOYMENT_CONTRACT'
+  | 'CONSULTANCY_AGREEMENT'
+  // Banking & Finance
+  | 'LOAN_AGREEMENT'
+  // Powers & Statutory Declarations
+  | 'POWER_OF_ATTORNEY'
+  | 'AFFIDAVIT' 
+  | 'INDEMNITY_BOND'
+  // Bespoke & Upload
+  | 'CUSTOM_DOCUMENT';
 
 export type DocumentStatus = 
   | 'DRAFT' 
@@ -114,7 +136,7 @@ export interface DocumentTerms {
   inputMode?: 'STRUCTURED_FORM' | 'UPLOAD_RAW_PDF';
   uploadedPdfFile?: UploadedPdfMetadata;
 
-  // Residential Rental & Commercial Lease
+  // Residential Rental, Leave & License & Commercial Lease
   rentAmount?: number;
   securityDeposit?: number;
   durationMonths?: number;
@@ -132,11 +154,47 @@ export interface DocumentTerms {
   parkingBays?: number;
   maintenanceMonthly?: number;
 
-  // For NDA
+  // Real Estate Property Sale Agreement
+  totalSaleConsideration?: number;
+  tokenAdvanceAmount?: number;
+  possessionTargetDate?: string;
+  surveyPlotNumber?: string;
+
+  // For NDA & IP
   confidentialityPeriodYears?: number;
   governingLaw?: string;
   protectedMaterials?: string;
   nonSolicitMonths?: number;
+
+  // For Founders Agreement & Partnership
+  equitySplitRatio?: string;
+  vestingPeriodMonths?: number;
+  cliffMonths?: number;
+  capitalContribution?: number;
+  profitSharingRatio?: string;
+  firmName?: string;
+
+  // For Employment & Consultancy
+  annualCtcOrRetainer?: number;
+  monthlySalary?: number;
+  designation?: string;
+  probationMonths?: number;
+  deliverablesScope?: string;
+  paymentCycle?: 'Monthly Retainer' | 'Milestone Invoices' | 'Bi-Weekly';
+
+  // For Loan Agreement & Promissory Note
+  loanPrincipal?: number;
+  interestRateAnnual?: number;
+  repaymentTenureMonths?: number;
+  emiAmount?: number;
+  disbursementDate?: string;
+  repaymentMode?: 'Equal Monthly EMIs' | 'Bullet Repayment' | 'Quarterly Tranches';
+
+  // For Power of Attorney & Indemnity
+  attorneyPowers?: string;
+  scopeOfAuthority?: 'General All-Inclusive Powers' | 'Special Property / Litigation Only';
+  indemnityScope?: string;
+  maximumLiabilityCap?: number;
 
   // For Affidavit
   deponentAge?: number;

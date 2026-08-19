@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useDocument } from '@/context/DocumentContext';
 import { DocumentType } from '@/types';
-import { INDIAN_STATES } from '@/lib/sampleData';
+import { INDIAN_STATES, DOCUMENT_CATEGORIES, ALL_DOCUMENT_METAS, DocumentFrameworkMeta } from '@/lib/sampleData';
 import { formatINR, formatAadhaarInput, maskAadhaar } from '@/lib/utils';
 import { 
   FileText, Users, Landmark, PenTool, Send, 
@@ -11,8 +11,11 @@ import {
   ArrowRight, ArrowLeft, Plus, Trash2, Sparkles, 
   Lock, Check, Clock, UserCheck, Stamp, ChevronRight,
   UserPlus, Edit3, FileCode, UploadCloud, Eye, FileUp,
-  Shield, CheckCheck, Scale, BadgeCheck, FileCheck
+  Shield, CheckCheck, Scale, BadgeCheck, FileCheck, Search,
+  Briefcase, DollarSign, Handshake, ScrollText, Layers, Tag,
+  AlertCircle, Receipt
 } from 'lucide-react';
+import confetti from 'canvas-confetti';
 
 interface LeftRailWizardProps {
   isFullWidthDrafting?: boolean;
@@ -37,6 +40,8 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
     setIsCelebrationModalOpen
   } = useDocument();
 
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [customClauseText, setCustomClauseText] = useState('');
   const [sameAsUserParty1, setSameAsUserParty1] = useState(false);
 
@@ -47,6 +52,20 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
     { id: 4, title: '4. e-Stamp & eSign', icon: PenTool, desc: 'Execution Hub' },
     { id: 5, title: '5. Certified Dispatch', icon: Send, desc: 'Multi-Channel Delivery' },
   ];
+
+  // Filter templates by category and search term
+  const filteredTemplates = useMemo(() => {
+    return ALL_DOCUMENT_METAS.filter((meta) => {
+      const matchesCat = selectedCategory === 'ALL' || meta.category === selectedCategory;
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch = !q || 
+        meta.title.toLowerCase().includes(q) || 
+        meta.description.toLowerCase().includes(q) || 
+        meta.legalAct.toLowerCase().includes(q) ||
+        meta.categoryLabel.toLowerCase().includes(q);
+      return matchesCat && matchesSearch;
+    });
+  }, [selectedCategory, searchQuery]);
 
   const handleToggleSameAsUser = (checked: boolean) => {
     setSameAsUserParty1(checked);
@@ -76,6 +95,19 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
     updateTerms({
       customClauses: existing.filter((_, i) => i !== idx),
     });
+  };
+
+  // Helper icon for categories
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'REAL_ESTATE': return <Building className="w-5 h-5" />;
+      case 'CORPORATE': return <ShieldCheck className="w-5 h-5" />;
+      case 'HR': return <Briefcase className="w-5 h-5" />;
+      case 'FINANCE': return <Landmark className="w-5 h-5" />;
+      case 'STATUTORY': return <Scale className="w-5 h-5" />;
+      case 'BESPOKE': return <Edit3 className="w-5 h-5" />;
+      default: return <FileText className="w-5 h-5" />;
+    }
   };
 
   return (
@@ -115,9 +147,10 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
       {/* Main Step Scrollable Area */}
       <div className={`flex-1 overflow-y-auto ${isFullWidthDrafting ? 'px-4 sm:px-10 py-6 bg-white' : 'p-4 sm:p-8 space-y-6'}`}>
         
-        {/* STEP 1: Full-Screen Executive Template Grid */}
+        {/* STEP 1: Full-Screen Executive Template Grid & Categories */}
         {activeStep === 1 && (
           <div className="space-y-6 max-w-[1300px] mx-auto">
+            {/* Header banner */}
             <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -133,161 +166,118 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               </span>
             </div>
 
-            {/* Large 4-Card Template Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              
-              {/* 1. Residential Rental */}
-              <div
-                onClick={() => loadPreset('RENTAL_AGREEMENT')}
-                className={`p-6 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between group ${
-                  document.type === 'RENTAL_AGREEMENT'
-                    ? 'bg-emerald-50/70 border-emerald-600 ring-4 ring-emerald-500/10 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 hover:shadow-md'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-emerald-100 text-emerald-800 rounded-2xl border border-emerald-200 group-hover:scale-105 transition-transform">
-                      <Building className="w-6 h-6" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                        ⚡ Most Popular
-                      </span>
-                      {document.type === 'RENTAL_AGREEMENT' && (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
-                    Residential Rental Agreement
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                    Standard 11-month residential lease deed covering monthly rent, refundable security deposit, lock-in period, society maintenance, and notice period stipulations.
-                  </p>
+            {/* Category Filter Tabs & Search Bar */}
+            <div className="space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                {/* Categories Tabs */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+                  {DOCUMENT_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                        selectedCategory === cat.id
+                          ? 'bg-emerald-800 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-medium text-slate-500">
-                  <span>Duty: ₹100 - ₹500 by State</span>
-                  <span className="font-bold text-emerald-800">2-5 Signatories Supported →</span>
-                </div>
-              </div>
-
-              {/* 2. Commercial Lease */}
-              <div
-                onClick={() => loadPreset('COMMERCIAL_LEASE')}
-                className={`p-6 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between group ${
-                  document.type === 'COMMERCIAL_LEASE'
-                    ? 'bg-emerald-50/70 border-emerald-600 ring-4 ring-emerald-500/10 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 hover:shadow-md'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-teal-100 text-teal-800 rounded-2xl border border-teal-200 group-hover:scale-105 transition-transform">
-                      <Building2 className="w-6 h-6" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-300">
-                        🏢 Corporate Grade
-                      </span>
-                      {document.type === 'COMMERCIAL_LEASE' && (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
-                    Commercial Office Space Lease
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                    Enterprise corporate commercial deed with annual compounding escalation (5%), fitout period, TDS withholding (Sec 194-I), dedicated parking bays, and power backup terms.
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-medium text-slate-500">
-                  <span>Corporate LLP / Pvt Ltd</span>
-                  <span className="font-bold text-teal-800">Commercial Term Sheet →</span>
-                </div>
-              </div>
-
-              {/* 3. Founder NDA */}
-              <div
-                onClick={() => loadPreset('NDA')}
-                className={`p-6 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between group ${
-                  document.type === 'NDA'
-                    ? 'bg-emerald-50/70 border-emerald-600 ring-4 ring-emerald-500/10 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 hover:shadow-md'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-blue-100 text-blue-800 rounded-2xl border border-blue-200 group-hover:scale-105 transition-transform">
-                      <ShieldCheck className="w-6 h-6" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
-                        🔒 Bilateral IP Protection
-                      </span>
-                      {document.type === 'NDA' && (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
-                    Founder & Investor Mutual NDA
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                    Bilateral Non-Disclosure Agreement safeguarding proprietary algorithms, ML weights, financial cap tables, customer data, and employee non-solicitation covenants.
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-medium text-slate-500">
-                  <span>3 to 5 Years Survival</span>
-                  <span className="font-bold text-blue-800">Seed & Series A Due Diligence →</span>
-                </div>
-              </div>
-
-              {/* 4. Custom Drafter */}
-              <div
-                onClick={() => loadPreset('CUSTOM_DOCUMENT')}
-                className={`p-6 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between group ${
-                  document.type === 'CUSTOM_DOCUMENT'
-                    ? 'bg-amber-50/70 border-amber-600 ring-4 ring-amber-500/10 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 hover:shadow-md'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-amber-100 text-amber-800 rounded-2xl border border-amber-200 group-hover:scale-105 transition-transform">
-                      <Edit3 className="w-6 h-6" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                        ✍️ Bespoke Drafter
-                      </span>
-                      {document.type === 'CUSTOM_DOCUMENT' && (
-                        <CheckCircle2 className="w-5 h-5 text-amber-700" />
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
-                    Custom / Blank Drafter & Upload
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                    Write your own customized legal deed, paste lawyer-provided contracts, or upload Front & Back Sides to affix State e-Stamps and UIDAI Aadhaar eSignatures.
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-medium text-slate-500">
-                  <span>Raw Text or Multi-Side Upload</span>
-                  <span className="font-bold text-amber-800">Custom Covenants →</span>
+                {/* Search Input */}
+                <div className="relative min-w-[240px] max-w-xs">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search 16+ legal deeds..."
+                    className="w-full bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-300 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold"
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
+
+            {/* Comprehensive Template Grid */}
+            {filteredTemplates.length === 0 ? (
+              <div className="text-center p-12 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2">
+                <Search className="w-8 h-8 text-slate-400 mx-auto" />
+                <h3 className="font-bold text-slate-800 text-sm">No legal document matched "{searchQuery}"</h3>
+                <p className="text-xs text-slate-500">Try searching for rental, lease, employment, NDA, loan, power of attorney, or affidavit.</p>
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(''); setSelectedCategory('ALL'); }}
+                  className="px-3 py-1.5 bg-emerald-800 text-white rounded-xl text-xs font-bold mt-2 cursor-pointer"
+                >
+                  View All Frameworks
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {filteredTemplates.map((meta) => {
+                  const isSelected = document.type === meta.type;
+
+                  return (
+                    <div
+                      key={meta.type}
+                      onClick={() => loadPreset(meta.type)}
+                      className={`p-5 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between group ${
+                        isSelected
+                          ? 'bg-emerald-50/70 border-emerald-600 ring-4 ring-emerald-500/10 shadow-lg'
+                          : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 hover:shadow-md'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-3.5">
+                          <div className={`p-2.5 rounded-2xl border group-hover:scale-105 transition-transform ${
+                            isSelected ? 'bg-emerald-800 text-white border-emerald-700' : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}>
+                            {getCategoryIcon(meta.category)}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${meta.badgeColor}`}>
+                              {meta.badge}
+                            </span>
+                            {isSelected && (
+                              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+                            )}
+                          </div>
+                        </div>
+
+                        <h3 className="font-extrabold text-sm sm:text-base text-slate-900 line-clamp-1">
+                          {meta.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                          {meta.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-slate-200/80 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+                          <span>{meta.dutyEstimate}</span>
+                          <span className="font-bold text-emerald-800">{meta.signersCountTag} →</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono truncate">
+                          ⚖️ {meta.legalAct}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -307,30 +297,44 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => addParty('Signatory')}
+                  onClick={() => addParty(`Signatory ${document.parties.length + 1}`)}
                   className="flex items-center gap-1.5 px-4 py-2 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span>Add Signatory</span>
+                  <span>Add Signatory (+₹20 eSign)</span>
                 </button>
               </div>
             </div>
 
-            {/* Quick 1-Click Autofill Banner */}
-            <div className="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-200 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2.5">
-                <BadgeCheck className="w-5 h-5 text-emerald-700 shrink-0" />
+            {/* Dynamic Signatories Count & Transparent Pricing Banner */}
+            <div className="p-4 bg-emerald-50/90 rounded-2xl border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-emerald-200/70 text-emerald-900 rounded-xl">
+                  <Receipt className="w-5 h-5" />
+                </div>
                 <div>
-                  <span className="text-emerald-950 font-bold block">Quick Fill Party 1 with Verified KYC</span>
-                  <span className="text-emerald-800 text-[11px]">Auto-fills Dr. Ramesh Chandra Sharma's Aadhaar & Address records.</span>
+                  <div className="font-extrabold text-emerald-950 flex items-center gap-2">
+                    <span>{document.parties.length} Configured Signatories</span>
+                    <span className="font-mono text-[11px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold">
+                      Aadhaar eSign Cost: ₹{document.parties.length * 20} (₹20/signer)
+                    </span>
+                  </div>
+                  <p className="text-emerald-800 text-[11px] mt-0.5">
+                    Standard plan includes 2 Signatories. Additional parties are charged at exact pass-through UIDAI DSC cost (₹20 each).
+                  </p>
                 </div>
               </div>
-              <input
-                type="checkbox"
-                checked={sameAsUserParty1}
-                onChange={(e) => handleToggleSameAsUser(e.target.checked)}
-                className="w-5 h-5 rounded text-emerald-700 accent-emerald-700 cursor-pointer"
-              />
+
+              {/* Quick Fill Toggle */}
+              <label className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-emerald-300 cursor-pointer shadow-2xs self-start sm:self-center">
+                <input
+                  type="checkbox"
+                  checked={sameAsUserParty1}
+                  onChange={(e) => handleToggleSameAsUser(e.target.checked)}
+                  className="w-4 h-4 rounded text-emerald-700 accent-emerald-700 cursor-pointer"
+                />
+                <span className="text-[11px] font-bold text-slate-800">Autofill Verified KYC</span>
+              </label>
             </div>
 
             {/* Signatories Cards List */}
@@ -355,14 +359,14 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
 
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] text-slate-400 font-mono">
-                        {party.isSigned ? 'Signed ✅' : 'Pending eSign'}
+                        {party.isSigned ? 'Signed ✅' : 'Pending eSign (₹20)'}
                       </span>
                       {document.parties.length > 2 && (
                         <button
                           type="button"
                           onClick={() => removeParty(party.id)}
                           title="Remove Signatory"
-                          className="p-1 text-slate-400 hover:text-red-600 transition-colors"
+                          className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -482,7 +486,7 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               </div>
             </div>
 
-            {/* State Jurisdiction & Stamp Duty (Always required for State Treasury) */}
+            {/* State Jurisdiction & Stamp Duty */}
             <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                 <div className="md:col-span-8">
@@ -549,7 +553,7 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                     <button
                       type="button"
                       onClick={() => updateTerms({ uploadedPdfFile: undefined })}
-                      className="p-2 text-slate-400 hover:text-red-600 transition-colors"
+                      className="p-2 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-5 h-5" />
                     </button>
@@ -583,37 +587,22 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                     />
                   </label>
                 )}
-
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-xs">
-                  <span className="text-slate-500">Need a test document?</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateTerms({
-                        uploadedPdfFile: {
-                          fileName: `${document.title.replace(/\s+/g, '_')}_Final_Draft.pdf`,
-                          fileSizeFormatted: '480 KB',
-                          fileDataUrl: '/logo-mudranka.svg',
-                          uploadedAt: new Date().toISOString(),
-                        },
-                      });
-                    }}
-                    className="text-emerald-800 hover:text-emerald-900 font-bold underline cursor-pointer"
-                  >
-                    Attach Sample Executable PDF
-                  </button>
-                </div>
               </div>
             ) : (
-              /* STRUCTURED INPUTS BRANCH */
+              /* DYNAMIC STRUCTURED FORMS PER DOCUMENT TYPE */
               <div className="space-y-6">
-                {/* 1. RESIDENTIAL RENTAL SPECIFIC FIELDS */}
-                {document.type === 'RENTAL_AGREEMENT' && (
+                
+                {/* 1. Real Estate (Rental, Leave & License, Commercial Lease) */}
+                {(document.type === 'RENTAL_AGREEMENT' || document.type === 'LEAVE_AND_LICENSE' || document.type === 'COMMERCIAL_LEASE') && (
                   <div className="p-6 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
+                      Property & Financial Terms
+                    </h3>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Monthly Rent (₹)
+                          Monthly Rent / License Fee (₹)
                         </label>
                         <input
                           type="number"
@@ -673,42 +662,144 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Residential Premises Address & Unit Description
+                        Demised Property Address & Description
                       </label>
                       <input
                         type="text"
                         value={document.terms.propertyAddress || ''}
                         onChange={(e) => updateTerms({ propertyAddress: e.target.value })}
-                        placeholder="e.g. Flat 402, Oakwood Heights, Linking Road, Bandra West, Mumbai - 400050"
+                        placeholder="e.g. Flat 402, Oakwood Heights, Bandra West, Mumbai - 400050"
                         className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500/40"
                       />
                     </div>
                   </div>
                 )}
 
-                {/* 2. COMMERCIAL LEASE SPECIFIC FIELDS */}
-                {document.type === 'COMMERCIAL_LEASE' && (
-                  <div className="p-6 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-4">
+                {/* 2. Real Estate Sale Agreement */}
+                {document.type === 'SALE_AGREEMENT' && (
+                  <div className="p-6 bg-amber-50/60 rounded-2xl border border-amber-300 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-amber-950">
+                      Property Conveyance & Consideration Terms
+                    </h3>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Monthly Lease Rent (₹)
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Total Agreed Sale Consideration (₹)</label>
                         <input
                           type="number"
-                          value={document.terms.rentAmount || 0}
-                          onChange={(e) => updateTerms({ rentAmount: Number(e.target.value) })}
+                          value={document.terms.totalSaleConsideration || 14500000}
+                          onChange={(e) => updateTerms({ totalSaleConsideration: Number(e.target.value) })}
                           className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Commercial Security Deposit (₹)
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Earnest Money Token Paid (₹)</label>
                         <input
                           type="number"
-                          value={document.terms.securityDeposit || 0}
-                          onChange={(e) => updateTerms({ securityDeposit: Number(e.target.value) })}
+                          value={document.terms.tokenAdvanceAmount || 1500000}
+                          onChange={(e) => updateTerms({ tokenAdvanceAmount: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Cadastral Survey / Plot CTS No.</label>
+                        <input
+                          type="text"
+                          value={document.terms.surveyPlotNumber || 'CTS Survey No. 408/2A'}
+                          onChange={(e) => updateTerms({ surveyPlotNumber: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Target Possession & Deed Registration Date</label>
+                        <input
+                          type="date"
+                          value={document.terms.possessionTargetDate || '2026-12-31'}
+                          onChange={(e) => updateTerms({ possessionTargetDate: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Founders Agreement & Partnership */}
+                {(document.type === 'FOUNDERS_AGREEMENT' || document.type === 'PARTNERSHIP_DEED') && (
+                  <div className="p-6 bg-indigo-50/60 rounded-2xl border border-indigo-200 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-indigo-950">
+                      Co-Founder Equity & Partnership Governance
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Firm / Venture Entity Name</label>
+                        <input
+                          type="text"
+                          value={document.terms.firmName || ''}
+                          onChange={(e) => updateTerms({ firmName: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Equity Split / Profit Ratio</label>
+                        <input
+                          type="text"
+                          value={document.terms.equitySplitRatio || document.terms.profitSharingRatio || '50% : 50%'}
+                          onChange={(e) => updateTerms({ equitySplitRatio: e.target.value, profitSharingRatio: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Reverse Vesting Schedule (Months)</label>
+                        <input
+                          type="number"
+                          value={document.terms.vestingPeriodMonths || 48}
+                          onChange={(e) => updateTerms({ vestingPeriodMonths: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Cliff Period (Months)</label>
+                        <input
+                          type="number"
+                          value={document.terms.cliffMonths || 12}
+                          onChange={(e) => updateTerms({ cliffMonths: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. HR & Employment / Consultancy */}
+                {(document.type === 'EMPLOYMENT_CONTRACT' || document.type === 'CONSULTANCY_AGREEMENT') && (
+                  <div className="p-6 bg-teal-50/60 rounded-2xl border border-teal-200 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-teal-950">
+                      Designation, Compensation & Notice Period
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Designation / Role Title</label>
+                        <input
+                          type="text"
+                          value={document.terms.designation || ''}
+                          onChange={(e) => updateTerms({ designation: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Annual CTC / Retainer Package (₹)</label>
+                        <input
+                          type="number"
+                          value={document.terms.annualCtcOrRetainer || 0}
+                          onChange={(e) => updateTerms({ annualCtcOrRetainer: Number(e.target.value) })}
                           className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
                         />
                       </div>
@@ -716,99 +807,147 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Annual Escalation (%)
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Monthly Salary (₹)</label>
                         <input
                           type="number"
-                          value={document.terms.escalationPercent || 5}
-                          onChange={(e) => updateTerms({ escalationPercent: Number(e.target.value) })}
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono"
+                          value={document.terms.monthlySalary || 0}
+                          onChange={(e) => updateTerms({ monthlySalary: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Carpet Area (Sq.Ft)
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Probation (Months)</label>
                         <input
                           type="number"
-                          value={document.terms.carpetAreaSqFt || 3200}
-                          onChange={(e) => updateTerms({ carpetAreaSqFt: Number(e.target.value) })}
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono"
+                          value={document.terms.probationMonths || 3}
+                          onChange={(e) => updateTerms({ probationMonths: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Parking Bays
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Notice Period (Days)</label>
                         <input
                           type="number"
-                          value={document.terms.parkingBays || 12}
-                          onChange={(e) => updateTerms({ parkingBays: Number(e.target.value) })}
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono"
+                          value={document.terms.noticePeriodDays || 60}
+                          onChange={(e) => updateTerms({ noticePeriodDays: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
                         />
                       </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Commercial Tech Park / Unit Address
-                      </label>
-                      <input
-                        type="text"
-                        value={document.terms.propertyAddress || ''}
-                        onChange={(e) => updateTerms({ propertyAddress: e.target.value })}
-                        placeholder="e.g. Unit 302, Prestige Tech Park IV, Outer Ring Road, Bengaluru - 560103"
-                        className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
-                      />
                     </div>
                   </div>
                 )}
 
-                {/* 3. FOUNDER NDA SPECIFIC FIELDS */}
-                {document.type === 'NDA' && (
-                  <div className="p-6 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* 5. Loan Agreement & Promissory Note */}
+                {document.type === 'LOAN_AGREEMENT' && (
+                  <div className="p-6 bg-amber-50/70 rounded-2xl border border-amber-300 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-amber-950">
+                      Loan Principal, Interest & Promissory Repayment
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Confidentiality Period (Years)
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Loan Principal Amount (₹)</label>
                         <input
                           type="number"
-                          value={document.terms.confidentialityPeriodYears || 3}
-                          onChange={(e) => updateTerms({ confidentialityPeriodYears: Number(e.target.value) })}
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono"
+                          value={document.terms.loanPrincipal || 1000000}
+                          onChange={(e) => updateTerms({ loanPrincipal: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Governing Jurisdiction Court
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Interest Rate (% p.a.)</label>
                         <input
-                          type="text"
-                          value={document.terms.governingLaw || 'Courts of Mumbai, India'}
-                          onChange={(e) => updateTerms({ governingLaw: e.target.value })}
+                          type="number"
+                          value={document.terms.interestRateAnnual || 12}
+                          onChange={(e) => updateTerms({ interestRateAnnual: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Tenure (Months)</label>
+                        <input
+                          type="number"
+                          value={document.terms.repaymentTenureMonths || 24}
+                          onChange={(e) => updateTerms({ repaymentTenureMonths: Number(e.target.value) })}
                           className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Purpose of Evaluation & Protected Information Scope
-                      </label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Loan Purpose</label>
                       <input
                         type="text"
-                        value={document.terms.purpose || ''}
+                        value={document.terms.purpose || 'Business expansion & working capital'}
                         onChange={(e) => updateTerms({ purpose: e.target.value })}
-                        placeholder="e.g. Strategic Series A Investment evaluation & Legal AI proprietary model licensing"
                         className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
                       />
                     </div>
                   </div>
                 )}
 
-                {/* 4. CUSTOM DRAFTER SPECIFIC FIELDS */}
+                {/* 6. Power of Attorney */}
+                {document.type === 'POWER_OF_ATTORNEY' && (
+                  <div className="p-6 bg-purple-50/70 rounded-2xl border border-purple-200 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-purple-950">
+                      Power of Attorney Scope & Delegated Authority
+                    </h3>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Scope of Authority</label>
+                      <select
+                        value={document.terms.scopeOfAuthority || 'General All-Inclusive Powers'}
+                        onChange={(e) => updateTerms({ scopeOfAuthority: e.target.value as any })}
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                      >
+                        <option value="General All-Inclusive Powers">General All-Inclusive Powers (GPA)</option>
+                        <option value="Special Property / Litigation Only">Special Property / Litigation Only (SPA)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Delegated Powers Specification</label>
+                      <textarea
+                        rows={3}
+                        value={document.terms.attorneyPowers || ''}
+                        onChange={(e) => updateTerms({ attorneyPowers: e.target.value })}
+                        className="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-900"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* 7. Affidavit */}
+                {document.type === 'AFFIDAVIT' && (
+                  <div className="p-6 bg-purple-50/70 rounded-2xl border border-purple-200 space-y-4">
+                    <h3 className="font-bold text-xs uppercase tracking-wider text-purple-950">
+                      Sworn Truth Affirmation & Age Verification
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Deponent Age</label>
+                        <input
+                          type="number"
+                          value={document.terms.deponentAge || 38}
+                          onChange={(e) => updateTerms({ deponentAge: Number(e.target.value) })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Sworn Statement of Truth</label>
+                        <textarea
+                          rows={3}
+                          value={document.terms.declarationText || ''}
+                          onChange={(e) => updateTerms({ declarationText: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 8. Bespoke Custom Drafter */}
                 {document.type === 'CUSTOM_DOCUMENT' && (
                   <div className="p-6 bg-amber-50/70 rounded-2xl border border-amber-300 space-y-4">
                     <div>
@@ -825,9 +964,9 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Legal Body & Clauses</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Legal Body & Bespoke Clauses</label>
                       <textarea
-                        rows={7}
+                        rows={8}
                         value={document.terms.customDocumentBody || ''}
                         onChange={(e) => updateTerms({ customDocumentBody: e.target.value })}
                         className="w-full bg-white border border-slate-300 rounded-xl p-3.5 text-xs font-serif text-slate-900 leading-relaxed"
@@ -836,7 +975,7 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                   </div>
                 )}
 
-                {/* Custom Clauses Adder */}
+                {/* Universal Custom Clauses Adder */}
                 <div className="p-6 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-3">
                   <h3 className="text-xs font-bold text-slate-800">Special Covenants & Custom Stipulations</h3>
 
@@ -891,7 +1030,7 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900">Execution Hub: e-Stamp & eSign</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Execute State e-Stamping on Page 1 and multi-party UIDAI signatures.
+                  Execute State e-Stamping on Page 1 and multi-party UIDAI signatures for all {document.parties.length} parties.
                 </p>
               </div>
 
@@ -904,68 +1043,120 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               </button>
             </div>
 
-            {/* Stamping Tile */}
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+            {/* Step 1 of 2: Compulsory e-Stamp Purchase Tile */}
+            <div className={`p-5 rounded-2xl border-2 space-y-3.5 transition-all ${
+              document.estamp 
+                ? 'bg-emerald-50/70 border-emerald-500 shadow-xs' 
+                : 'bg-amber-50/80 border-amber-500/80 shadow-md ring-2 ring-amber-500/20'
+            }`}>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 bg-amber-100 text-amber-800 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <div className={`p-2.5 rounded-xl ${
+                    document.estamp ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'
+                  }`}>
                     <Stamp className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-xs text-slate-900">State e-Stamp Certificate</h4>
-                    <span className="text-[11px] text-slate-500">
-                      {document.estamp ? `Issued: ${document.estamp.certNumber}` : 'Affixed on Page 1'}
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full font-mono bg-white border border-slate-200 text-slate-700">
+                        Step 1 of 2 (Compulsory)
+                      </span>
+                      <h4 className="font-bold text-xs text-slate-900">State e-Stamp Certificate</h4>
+                    </div>
+                    <span className="text-[11px] text-slate-600 block mt-0.5">
+                      {document.estamp 
+                        ? `Issued & Affixed: ${document.estamp.certNumber} (${document.state})` 
+                        : `Mandatory State Stamp Duty of ${formatINR(document.stampDutyAmount)} for ${document.state}`
+                      }
                     </span>
                   </div>
                 </div>
 
                 <span
-                  className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase ${
+                  className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase ${
                     document.estamp
                       ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                      : 'bg-amber-100 text-amber-800 border border-amber-300'
+                      : 'bg-amber-200 text-amber-900 border border-amber-400 animate-pulse'
                   }`}
                 >
-                  {document.estamp ? 'Affixed ✅' : 'Pending'}
+                  {document.estamp ? 'Affixed & Validated ✅' : 'Payment Required ⚠️'}
                 </span>
               </div>
 
               {!document.estamp ? (
-                <button
-                  type="button"
-                  onClick={() => setIsStampingModalOpen(true)}
-                  className="w-full py-3 px-4 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Stamp className="w-4 h-4" />
-                  Procure State e-Stamp ({formatINR(document.stampDutyAmount)})
-                </button>
+                <div className="space-y-3">
+                  <div className="p-3 bg-amber-100/70 rounded-xl border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
+                    <div className="text-[11px] leading-relaxed">
+                      <strong>Statutory Requirement:</strong> Under Section 3 of the Indian Stamp Act & IT Act 2000, official Non-Judicial State e-Stamp Duty must be remitted before digital Aadhaar signatures can be affixed.
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsStampingModalOpen(true)}
+                    className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ring-2 ring-amber-400/40"
+                  >
+                    <Stamp className="w-4 h-4" />
+                    <span>Procure State e-Stamp Now ({formatINR(document.stampDutyAmount)})</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               ) : (
-                <div className="text-xs font-mono text-emerald-800 bg-emerald-50/80 p-3 rounded-xl border border-emerald-200 space-y-1">
+                <div className="text-xs font-mono text-emerald-900 bg-white p-3.5 rounded-xl border border-emerald-200 space-y-1.5 shadow-2xs">
                   <div className="flex justify-between">
-                    <span>Certificate No:</span>
-                    <span className="font-bold">{document.estamp.certNumber}</span>
+                    <span className="text-slate-500">Certificate No:</span>
+                    <span className="font-bold text-slate-900">{document.estamp.certNumber}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Govt Reference (GRN):</span>
-                    <span>{document.estamp.grnNumber}</span>
+                    <span className="text-slate-500">Govt Reference (GRN):</span>
+                    <span className="font-bold text-emerald-800">{document.estamp.grnNumber}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Duty Face Value:</span>
+                    <span className="font-bold text-slate-900">{formatINR(document.estamp.stampDuty)} ({document.state})</span>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Dynamic Multi-Signatures Matrix */}
-            <div className="space-y-3">
+            {/* Step 2 of 2: Multi-Party Aadhaar eSign Matrix (Locked if not stamped) */}
+            <div className={`p-5 rounded-2xl border-2 space-y-3.5 transition-all ${
+              !document.estamp 
+                ? 'bg-slate-50/60 border-slate-200 opacity-90' 
+                : 'bg-emerald-50/40 border-emerald-200'
+            }`}>
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-800">
-                  Aadhaar eSign ({document.parties.filter(p => p.isSigned).length}/{document.parties.length} Signed)
-                </h4>
-                <button
-                  type="button"
-                  onClick={fastSignBoth}
-                  className="text-xs text-emerald-800 hover:text-emerald-900 font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Fast-Sign All ({document.parties.length})
-                </button>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full font-mono bg-white border border-slate-200 text-slate-700">
+                      Step 2 of 2
+                    </span>
+                    <h4 className="text-xs font-bold text-slate-800">
+                      Aadhaar eSign Matrix ({document.parties.filter(p => p.isSigned).length}/{document.parties.length} Signed)
+                    </h4>
+                  </div>
+                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                    {!document.estamp 
+                      ? '🔒 Locked — Must procure State e-Stamp first to unlock digital signatures'
+                      : '🔓 Ready — UIDAI X.509 Cryptographic Digital Signatures'
+                    }
+                  </span>
+                </div>
+
+                {!document.estamp ? (
+                  <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> Locked (Buy Stamp First)
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={fastSignBoth}
+                    className="text-xs text-emerald-800 hover:text-emerald-900 font-bold flex items-center gap-1 cursor-pointer bg-emerald-100/80 px-3 py-1 rounded-xl border border-emerald-300"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Fast-Sign All ({document.parties.length})
+                  </button>
+                )}
               </div>
 
               {/* All Parties List */}
@@ -973,7 +1164,13 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                 {document.parties.map((party, idx) => (
                   <div
                     key={party.id || idx}
-                    className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3 shadow-xs"
+                    className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 shadow-xs transition-all ${
+                      !document.estamp 
+                        ? 'bg-white border-slate-200' 
+                        : party.isSigned 
+                        ? 'bg-emerald-50/80 border-emerald-300' 
+                        : 'bg-white border-slate-300'
+                    }`}
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -991,6 +1188,16 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                       <span className="flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Signed
                       </span>
+                    ) : !document.estamp ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsStampingModalOpen(true)}
+                        title="Procure State e-Stamp to unlock this eSign"
+                        className="px-3.5 py-1.5 bg-slate-200 hover:bg-amber-100 text-slate-700 hover:text-amber-900 border border-slate-300 hover:border-amber-400 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1"
+                      >
+                        <Lock className="w-3 h-3 text-amber-700" />
+                        <span>eSign #{idx + 1} (Buy Stamp)</span>
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -1010,11 +1217,25 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
         {/* STEP 5: Delivery Hub */}
         {activeStep === 5 && (
           <div className="space-y-4">
-            <div className="border-b border-slate-200 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900">Certified Distribution Logs</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Automated document distribution receipts and tamper-proof verification.
-              </p>
+            <div className="border-b border-slate-200 pb-3 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">Certified Distribution Logs</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Automated document distribution receipts and tamper-proof verification.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  confetti({ particleCount: 80, spread: 60, origin: { y: 0.5 } });
+                  setIsCelebrationModalOpen(true);
+                }}
+                className="px-3.5 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+                <span>Show Execution Popup</span>
+              </button>
             </div>
 
             <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs text-emerald-950 space-y-2">
@@ -1067,6 +1288,23 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
               <span>Generate Document & Proceed to eSign</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+          ) : document.estamp && document.parties.every((p) => p.isSigned) ? (
+            <button
+              type="button"
+              onClick={() => {
+                confetti({
+                  particleCount: 120,
+                  spread: 80,
+                  origin: { y: 0.6 },
+                });
+                setIsCelebrationModalOpen(true);
+              }}
+              className="flex items-center gap-2 px-8 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-xl text-xs font-black shadow-lg hover:shadow-xl transition-all cursor-pointer ring-2 ring-emerald-400/50 scale-100 hover:scale-105"
+            >
+              <Sparkles className="w-4 h-4 text-emerald-950" />
+              <span>🎉 Success! View Execution Popup</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           ) : (
             <button
               type="button"
@@ -1078,12 +1316,17 @@ export function LeftRailWizard({ isFullWidthDrafting = false }: LeftRailWizardPr
                 if (!allSigned) {
                   await fastSignBoth();
                 }
+                confetti({
+                  particleCount: 120,
+                  spread: 80,
+                  origin: { y: 0.6 },
+                });
                 setIsCelebrationModalOpen(true);
               }}
               className="flex items-center gap-2 px-8 py-2.5 bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-extrabold shadow-md hover:shadow-lg transition-all cursor-pointer ring-2 ring-emerald-500/20"
             >
               <Sparkles className="w-4 h-4 text-emerald-300" />
-              <span>Submit</span>
+              <span>Submit & Finalize</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
