@@ -200,7 +200,11 @@ export interface DocumentTerms {
   deponentAge?: number;
   declarationText?: string;
 
-  // For Custom Document & Uploaded Sides
+  // For Custom Document & Uploaded Sides & AI Formulation
+  documentLanguage?: 'en' | 'mr' | 'hi';
+  aiFormulated?: boolean;
+  recitals?: string[];
+  closingText?: string;
   isCustomContent?: boolean;
   customDocumentBody?: string;
   customTitle?: string;

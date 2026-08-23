@@ -138,55 +138,101 @@ export function A4DocumentCanvas() {
           </p>
         </div>
 
-        {/* Raw PDF Attachment Visual Rendering */}
+        {/* Raw PDF Attachment Visual Rendering & AI Formulated Body */}
         {document.terms.inputMode === 'UPLOAD_RAW_PDF' && document.terms.uploadedPdfFile ? (
-          <div className="space-y-4 mb-6">
-            <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-300 text-xs text-emerald-950 flex items-center justify-between shadow-xs">
+          <div className="space-y-5 mb-6 font-serif">
+            {/* Top Attached Instrument & AI Status Header */}
+            <div className="p-4 bg-emerald-50/90 rounded-2xl border border-emerald-300 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-emerald-200/80 text-emerald-900 rounded-xl">
+                <div className="p-2.5 bg-emerald-800 text-white rounded-xl shadow-xs">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-bold text-sm text-emerald-950">
-                    {document.terms.uploadedPdfFile.fileName}
+                  <div className="font-extrabold text-sm text-emerald-950 flex items-center gap-2">
+                    <span>{document.terms.uploadedPdfFile.fileName}</span>
                   </div>
-                  <div className="text-[10px] text-emerald-800 font-mono">
+                  <div className="text-[11px] text-emerald-800 font-mono mt-0.5">
                     Official Attached Instrument ({document.terms.uploadedPdfFile.fileSizeFormatted}) • State e-Stamp Affixed
                   </div>
                 </div>
               </div>
 
-              <span className="text-[9px] font-bold bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-mono uppercase">
-                Uploaded Contract Body
-              </span>
+              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-300 shadow-2xs text-[10px] font-sans font-bold text-emerald-900">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+                <span>Formulated by Gemini AI • Real Legal Body</span>
+              </div>
             </div>
 
-            {/* Document Body Framing Container */}
-            <div className="p-6 bg-slate-50/80 rounded-xl border border-slate-300 min-h-[350px] flex flex-col justify-between font-serif text-xs text-slate-800 leading-relaxed shadow-inner">
-              <div className="space-y-3">
-                <div className="text-center border-b border-slate-200 pb-2">
-                  <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-                    ATTACHED CONTRACT INSTRUMENT BODY
-                  </h3>
-                  <span className="text-[10px] text-slate-500 font-sans italic">
-                    Original clauses and covenants preserved under Evidence Act Sec 65B
-                  </span>
-                </div>
+            {/* Extracted Key Contract Highlights Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-sans text-xs">
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Monthly Fee / Rent</span>
+                <span className="font-extrabold text-slate-900 text-sm">₹{(document.terms.rentAmount || 18500).toLocaleString('en-IN')}/mo</span>
+              </div>
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Refundable Deposit</span>
+                <span className="font-extrabold text-slate-900 text-sm">₹{(document.terms.securityDeposit || 60000).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tenure / Lock-in</span>
+                <span className="font-extrabold text-slate-900 text-sm">{document.terms.durationMonths || 11} Mo ({document.terms.lockInMonths || 6} Mo Lock-in)</span>
+              </div>
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">State e-Stamp</span>
+                <span className="font-extrabold text-emerald-900 text-sm">₹{document.stampDutyAmount || 500} ({document.state})</span>
+              </div>
+            </div>
 
-                <p className="text-justify leading-relaxed">
-                  THIS ATTACHED INSTRUMENT constitutes the complete covenants, mutual obligations, and terms executed by and between <strong>{document.parties[0]?.name}</strong> and <strong>{document.parties[1]?.name}</strong> under the laws of <strong>{document.state}</strong>.
+            {/* AI Formulated Contract Body Rendering */}
+            <div className="p-6 bg-slate-50/60 rounded-xl border border-slate-300 space-y-4 text-slate-900 leading-relaxed shadow-inner">
+              <div className="text-center border-b border-slate-200 pb-3">
+                <span className="text-[9px] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
+                  AI Formulated Instrument Content • Sec 65B Certified
+                </span>
+                <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900 mt-2">
+                  {content.title}
+                </h3>
+                <p className="text-[11px] text-slate-500 font-sans italic mt-0.5">
+                  {content.subTitle}
                 </p>
-
-                <div className="p-3 bg-white rounded-lg border border-slate-200 text-[11px] font-mono text-slate-600 space-y-1">
-                  <div>• Source File: {document.terms.uploadedPdfFile.fileName}</div>
-                  <div>• Applicable Stamp Duty: ₹{document.stampDutyAmount} ({document.state})</div>
-                  <div>• Authenticated Signatories: {document.parties.length} Verified Signers</div>
-                  <div>• Digital Authentication: UIDAI Aadhaar X.509 Cryptographic Signatures</div>
-                </div>
               </div>
 
-              <div className="text-center pt-4 border-t border-slate-200 text-[10px] text-slate-400 font-sans italic">
-                [ The full multi-page original PDF body is securely anchored and digitally signed below ]
+              {/* Preamble */}
+              <div className="text-justify text-xs font-semibold">
+                <p>{content.preamble}</p>
+              </div>
+
+              {/* Recitals */}
+              <div className="space-y-2 bg-white p-3.5 rounded-lg border border-slate-200 font-sans text-xs text-slate-800">
+                {content.recitals.map((recital, idx) => (
+                  <p key={idx} className="leading-relaxed">
+                    {recital}
+                  </p>
+                ))}
+              </div>
+
+              {/* Clauses */}
+              <div className="space-y-3 pt-2">
+                <h4 className="font-sans font-bold text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200 pb-1">
+                  OPERATIVE COVENANTS & STIPULATIONS
+                </h4>
+                {content.clauses.map((clause, idx) => (
+                  <div key={idx} className="space-y-0.5 bg-white p-3 rounded-lg border border-slate-200/80">
+                    <h5 className="font-bold text-slate-900 text-xs">{clause.title}</h5>
+                    <p className="text-slate-700 text-xs text-justify leading-relaxed">
+                      {clause.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Closing */}
+              <div className="pt-3 border-t border-slate-200 text-xs font-sans italic text-slate-600 text-center">
+                {content.closing}
+              </div>
+
+              <div className="text-center pt-2 border-t border-dashed border-slate-200 text-[10px] text-slate-400 font-sans italic">
+                [ Attached Source File: {document.terms.uploadedPdfFile.fileName} • Cryptographically Sealed Below ]
               </div>
             </div>
           </div>

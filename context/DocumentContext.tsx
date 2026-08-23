@@ -60,6 +60,10 @@ interface DocumentContextType {
   fastSignBoth: () => Promise<void>;
   triggerDeliveryWebhook: (doc?: LegalDocument) => Promise<void>;
   downloadSealedPdf: () => Promise<void>;
+  formulateDocumentWithAI: (
+    textOrFile: { text?: string; fileDataUrl?: string; fileName?: string },
+    language?: 'en' | 'mr' | 'hi'
+  ) => Promise<boolean>;
   resetDocument: () => void;
   startDrafting: (type?: DocumentType) => void;
 }
@@ -254,6 +258,96 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     }));
   }, []);
+
+  const formulateDocumentWithAI = useCallback(async (
+    textOrFile: { text?: string; fileDataUrl?: string; fileName?: string },
+    language: 'en' | 'mr' | 'hi' = 'en'
+  ) => {
+    try {
+      showToast({
+        title: 'Gemini AI Extracting & Drafting... 🤖',
+        description: `Formulating legal document in ${language === 'mr' ? 'Marathi (मराठी)' : language === 'hi' ? 'Hindi (हिंदी)' : 'English'}...`,
+        type: 'info',
+      });
+
+      const res = await fetch('/api/gemini/formulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: textOrFile.text,
+          fileDataUrl: textOrFile.fileDataUrl,
+          fileName: textOrFile.fileName,
+          language,
+        }),
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || 'Failed to formulate document with Gemini AI');
+      }
+
+      const docData = data.documentData;
+
+      // Extract custom clauses text body if returned as list of clauses
+      const bodyClausesText = docData.clauses
+        ? docData.clauses.map((c: any) => `${c.title}\n${c.body}`).join('\n\n')
+        : '';
+
+      setDocument((prev) => {
+        // If AI detected parties, update them
+        let updatedParties = prev.parties;
+        if (docData.parties && Array.isArray(docData.parties) && docData.parties.length > 0) {
+          updatedParties = prev.parties.map((p, idx) => {
+            const aiP = docData.parties[idx];
+            if (aiP) {
+              return {
+                ...p,
+                name: aiP.name && !aiP.name.includes('[') ? aiP.name : p.name,
+                label: aiP.label || p.label,
+                address: aiP.address && !aiP.address.includes('[') ? aiP.address : p.address,
+              };
+            }
+            return p;
+          });
+        }
+
+        return {
+          ...prev,
+          type: 'CUSTOM_DOCUMENT',
+          title: docData.title || prev.title,
+          parties: updatedParties,
+          firstParty: updatedParties[0] || prev.firstParty,
+          secondParty: updatedParties[1] || prev.secondParty,
+          terms: {
+            ...prev.terms,
+            isCustomContent: true,
+            aiFormulated: true,
+            documentLanguage: language,
+            customTitle: docData.title,
+            customPreamble: docData.preamble,
+            customDocumentBody: bodyClausesText,
+            recitals: docData.recitals,
+            closingText: docData.closing,
+          },
+          updatedAt: new Date().toISOString(),
+        };
+      });
+
+      showToast({
+        title: 'Gemini Legal Formulation Ready! 📜✨',
+        description: `Successfully structured legal instrument in ${language === 'mr' ? 'Marathi' : language === 'hi' ? 'Hindi' : 'English'}.`,
+        type: 'success',
+      });
+      return true;
+    } catch (err: any) {
+      showToast({
+        title: 'AI Formulation Error',
+        description: err.message || 'Could not process document with Gemini AI.',
+        type: 'error',
+      });
+      return false;
+    }
+  }, [showToast]);
 
   const triggerDeliveryWebhook = useCallback(async (customDoc?: LegalDocument) => {
     const targetDoc = customDoc || document;
@@ -587,6 +681,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
         fastSignBoth,
         triggerDeliveryWebhook,
         downloadSealedPdf,
+        formulateDocumentWithAI,
         resetDocument,
         startDrafting,
       }}
